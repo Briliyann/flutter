@@ -24,18 +24,24 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Login'),
+        backgroundColor: Colors.blue, // warna navbar biru
+        centerTitle: true,
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.all(16.0),
           child: Form(
             key: _formKey,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const SizedBox(height: 50),
                 _emailTextField(),
+                const SizedBox(height: 20),
                 _passwordTextField(),
-                _buttonLogin(),
                 const SizedBox(height: 30),
+                _buttonLogin(),
+                const SizedBox(height: 20),
                 _menuRegistrasi(),
               ],
             ),
@@ -47,45 +53,91 @@ class _LoginPageState extends State<LoginPage> {
 
   // Textfield Email
   Widget _emailTextField() {
-    return TextFormField(
-      decoration: const InputDecoration(labelText: "Email"),
-      keyboardType: TextInputType.emailAddress,
-      controller: _emailTextboxController,
-      validator: (value) {
-        if (value!.isEmpty) {
-          return 'Email harus diisi';
-        }
-        return null;
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Email",
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          decoration: InputDecoration(
+            hintText: "Masukkan email",
+            prefixIcon: const Icon(Icons.email),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          keyboardType: TextInputType.emailAddress,
+          controller: _emailTextboxController,
+          validator: (value) {
+            if (value!.isEmpty) {
+              return 'Email harus diisi';
+            }
+            return null;
+          },
+        ),
+      ],
     );
   }
 
   // Textfield Password
   Widget _passwordTextField() {
-    return TextFormField(
-      decoration: const InputDecoration(labelText: "Password"),
-      keyboardType: TextInputType.text,
-      obscureText: true,
-      controller: _passwordTextboxController,
-      validator: (value) {
-        if (value!.isEmpty) {
-          return "Password harus diisi";
-        }
-        return null;
-      },
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Password",
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          decoration: InputDecoration(
+            hintText: "Masukkan password",
+            prefixIcon: const Icon(Icons.lock),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          keyboardType: TextInputType.text,
+          obscureText: true,
+          controller: _passwordTextboxController,
+          validator: (value) {
+            if (value!.isEmpty) {
+              return "Password harus diisi";
+            }
+            return null;
+          },
+        ),
+      ],
     );
   }
 
   // Tombol Login
   Widget _buttonLogin() {
-    return ElevatedButton(
-      child: const Text("Login"),
-      onPressed: () {
-        var validate = _formKey.currentState!.validate();
-        if (validate) {
-          if (!_isLoading) _submit();
-        }
-      },
+    return SizedBox(
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.blue,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+        ),
+        onPressed: () {
+          var validate = _formKey.currentState!.validate();
+          if (validate) {
+            if (!_isLoading) _submit();
+          }
+        },
+        child: _isLoading
+            ? const CircularProgressIndicator(color: Colors.white)
+            : const Text(
+                "Login",
+                style: TextStyle(fontSize: 18, color: Colors.white),
+              ),
+      ),
     );
   }
 
@@ -103,13 +155,11 @@ class _LoginPageState extends State<LoginPage> {
       await UserInfo().setToken(value.token.toString());
       await UserInfo().setUserID(int.parse(value.userID.toString()));
 
-      // setelah login berhasil, masuk ke halaman biodata
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => const BiodataPage()),
       );
     }, onError: (error) {
-      print(error);
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -117,10 +167,10 @@ class _LoginPageState extends State<LoginPage> {
           description: "Login gagal, silahkan coba lagi",
         ),
       );
-    });
-
-    setState(() {
-      _isLoading = false;
+    }).whenComplete(() {
+      setState(() {
+        _isLoading = false;
+      });
     });
   }
 
@@ -129,7 +179,7 @@ class _LoginPageState extends State<LoginPage> {
     return Center(
       child: InkWell(
         child: const Text(
-          "Registrasi",
+          "Belum punya akun? Registrasi di sini",
           style: TextStyle(color: Colors.blue),
         ),
         onTap: () {

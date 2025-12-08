@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:biodata/model/biodata.dart';
 import 'package:biodata/ui/biodata_form.dart';
+import 'package:biodata/ui/biodata_detail.dart';
 import 'package:biodata/bloc/biodata_bloc.dart';
 
 class BiodataPage extends StatefulWidget {
@@ -22,6 +23,29 @@ class _BiodataPageState extends State<BiodataPage> {
   Future<void> getBiodata() async {
     listBiodata = await BiodataBloc.getBiodata();
     setState(() {});
+  }
+
+  void confirmDelete(int id) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Konfirmasi Hapus'),
+        content: const Text('Yakin ingin menghapus data ini?'),
+        actions: [
+          TextButton(
+            child: const Text('TIDAK'),
+            onPressed: () => Navigator.pop(context),
+          ),
+          TextButton(
+            child: const Text('YA'),
+            onPressed: () {
+              Navigator.pop(context);
+              deleteBiodata(id);
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   void deleteBiodata(int id) async {
@@ -55,13 +79,15 @@ class _BiodataPageState extends State<BiodataPage> {
               margin: const EdgeInsets.all(8),
               child: ListTile(
                 title: Text(data.nama ?? ''),
-                subtitle: Text('Alamat: ${data.alamat}\n'
-                    'Tempat Lahir: ${data.tempatLahir}\n'
-                    'Tanggal Lahir: ${data.tanggalLahir}\n'
-                    'Jenis Kelamin: ${data.jenisKelamin}\n'
-                    'Telp: ${data.noTelp}\n'
-                    'Email: ${data.email}'),
-                isThreeLine: true,
+                // Hanya tampilkan nama di daftar. Ketuk untuk melihat detail.
+                onTap: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => BiodataDetail(biodata: data),
+                    ),
+                  );
+                },
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -79,7 +105,7 @@ class _BiodataPageState extends State<BiodataPage> {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => deleteBiodata(data.id!),
+                      onPressed: () => confirmDelete(data.id!),
                     ),
                   ],
                 ),

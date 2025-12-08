@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:biodata/helpers/user_info.dart';
@@ -35,16 +36,15 @@ class Api {
     try {
       final uri = url is Uri ? url : Uri.parse(url.toString());
 
-      // ✅ Sama seperti POST: ubah semua value ke string
-      Map<String, String> stringBody = data.map(
-        (key, value) => MapEntry(key, value?.toString() ?? ''),
-      );
+      // ✅ Ubah ke JSON untuk PUT request
+      String jsonBody = jsonEncode(data);
 
       final response = await http.put(
         uri,
-        body: stringBody,
+        body: jsonBody,
         headers: {
           HttpHeaders.authorizationHeader: "Bearer $token",
+          HttpHeaders.contentTypeHeader: "application/json",
         },
       );
       responseJson = _returnResponse(response);

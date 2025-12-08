@@ -71,9 +71,15 @@ class Biodata {
     };
   }
 
+  // 🔹 Getter untuk menampilkan jenis kelamin sebagai string yang ramah-pengguna
+  String get jenisKelaminString {
+    if (jenisKelamin == null) return 'Tidak diketahui';
+    return jenisKelamin == JenisKelamin.lakiLaki ? 'Laki-laki' : 'Perempuan';
+  }
+
   // 🔹 Untuk debugging / print data
   @override
   String toString() {
-    return "Biodata(id: $id, nama: $nama, alamat: $alamat, tempat_lahir: $tempatLahir, tanggal_lahir: $tanggalLahir, jenis_kelamin: $jenisKelamin, no_telp: $noTelp, email: $email)";
+    return "Biodata(id: $id, nama: $nama, alamat: $alamat, tempat_lahir: $tempatLahir, tanggal_lahir: $tanggalLahir, jenis_kelamin: $jenisKelaminString, no_telp: $noTelp, email: $email)";
   }
 }

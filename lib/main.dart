@@ -1,11 +1,8 @@
-import 'package:biodata/ui/biodata_detail.dart';
 import 'package:flutter/material.dart';
 import 'package:biodata/helpers/user_info.dart';
-import 'package:biodata/model/registrasi.dart';
+import 'package:biodata/ui/splash_screen.dart';
 import 'package:biodata/ui/login_page.dart';
-import 'package:biodata/ui/biodata_form.dart';
 import 'package:biodata/ui/biodata_page.dart';
-import 'package:biodata/ui/registrasi_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -14,17 +11,12 @@ void main() {
 class MyApp extends StatefulWidget {
   const MyApp({Key? key}) : super(key: key);
 
-  _MyAppState createState() => _MyAppState();
-
   @override
-  Widget build(BuildContext context) {
-    // TODO: implement build
-    throw UnimplementedError();
-  }
+  _MyAppState createState() => _MyAppState();
 }
 
 class _MyAppState extends State<MyApp> {
-  Widget page = const Center(child: CircularProgressIndicator());
+  Widget page = const SplashScreen();
 
   @override
   void initState() {
@@ -33,24 +25,25 @@ class _MyAppState extends State<MyApp> {
   }
 
   void isLogin() async {
+    await Future.delayed(const Duration(seconds: 2)); // waktu splash
+
     var token = await UserInfo().getToken();
-    if (token != null) {
-      setState(() {
+
+    setState(() {
+      if (token != null) {
         page = const BiodataPage();
-      });
-    } else {
-      setState(() {
+      } else {
         page = const LoginPage();
-      });
-    }
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'Aplikasi Biodata',
       debugShowCheckedModeBanner: false,
-      home: BiodataPage(),
+      home: page,
     );
   }
 }
